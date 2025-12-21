@@ -24,15 +24,15 @@ export const getMe = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const userLogin = asyncHandler(async (req: Request, res: Response) => {
-    const parsedBody = userLoingSchema.safeParse(req.body);
+    const parsedData = userLoingSchema.safeParse(req.body);
 
-    if(!parsedBody.success) {
-        throw  new AppError(422, "email or password is not proper");
+    if(!parsedData.success) {
+        throw  new AppError(422, parsedData.error.toString());
     }
 
-    const { email, password } = parsedBody.data;
+    const { email, password } = parsedData.data;
 
-    const user = await userModel.findOne({ email }).select("+password");
+    const user = await userModel.findOne({ email, isDeleted: false }).select("+password");
 
     if(!user) {
         throw new AppError(401, "Invalid email or password");
@@ -96,14 +96,15 @@ export const userSignup = asyncHandler(async (req: Request, res: Response) => {
 
 export const deleteMe = asyncHandler(async (req: Request, res: Response) => {
     const userId = res.locals.userId;
+    console.log(userId);
 
     const user = await userModel.findByIdAndUpdate(userId, {isDeleted: true}, { new: true });
-
+    console.log(user);
     if(!user) {
         throw new AppError(404, "User not found");
     }
 
-    res.status(204).json({success: true, message: "User deleted!"});
+    res.status(200).json({success: true, message: "User deleted!"});
 });
 
 export const userLogout = asyncHandler(async (req: Request, res: Response) => {
@@ -180,7 +181,7 @@ export const userForgotPassword = asyncHandler(async (req: Request, res: Respons
     await user.save({ validateBeforeSave: false });
 
     const resetLink = `https://yourfrontend.com/reset-password/${resetToken}`;
-
+    console.log("resetLink: ", resetLink);
     // sendEmail(user.email, resetLink);
 
     res.status(200).json({ success:true, message: "Password reset link sent" });
@@ -219,6 +220,6 @@ export const userResetPassword = asyncHandler(async (req: Request, res: Response
 
     await user.save();
 
-    res.json({ message: "Password reset successful" });
+    res.json({ success: true, message: "Password reset successful" });
 
 })

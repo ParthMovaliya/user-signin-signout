@@ -10,13 +10,13 @@ userRoute.post("/login", userLogin);
 
 userRoute.post("/signup", userSignup);
 
-userRoute.post("/logout", userMiddleware, userLogout);
+userRoute.get("/logout", userMiddleware, userLogout);
 
-userRoute.patch("/me/change-password", userChangePassword);
+userRoute.patch("/me/change-password", userMiddleware, userChangePassword);
 
 userRoute.post("/forgot-password", userForgotPassword);
 
-userRoute.post("/reset-password", userResetPassword);
+userRoute.post("/reset-password/:token", userResetPassword);
 
 userRoute.delete("/me", userMiddleware, deleteMe);
 

@@ -40,7 +40,12 @@ userSchema.methods.createHash = function (): string {
     if (!process.env.JWT_USER_PASSWORD) {
         throw new Error("JWT secret not configured");
     }
-    return jwt.sign(this._id.toString(), process.env.JWT_USER_PASSWORD, { expiresIn: "7d" });
-}
+
+    return jwt.sign(
+        { userId: this._id.toString() },
+        process.env.JWT_USER_PASSWORD,
+        { expiresIn: "7d" }
+    );
+};
 
 export const userModel = mongoose.model<IUser>("User", userSchema);
